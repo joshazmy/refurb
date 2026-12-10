@@ -5,3 +5,5 @@ test/data/err_113.py:24:5 [FURB113]: Replace `nums.append(...); nums.append(...)
 test/data/err_113.py:29:5 [FURB113]: Replace `nums.append(...); nums.append(...)` with `nums.extend((..., ...))`
 test/data/err_113.py:37:5 [FURB113]: Replace `nums.append(...); nums.append(...)` with `nums.extend((..., ...))`
 test/data/err_113.py:46:5 [FURB113]: Replace `w.l.append(...); w.l.append(...)` with `w.l.extend((..., ...))`
+test/data/err_113.py:51:5 [FURB113]: Replace `nums.append(...); nums.append(...)` with `nums.extend((..., ...))`
+test/data/err_113.py:57:5 [FURB113]: Replace `nums.append(...); nums.append(...)` with `nums.extend((..., ...))`

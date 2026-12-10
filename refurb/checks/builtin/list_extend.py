@@ -1,8 +1,19 @@
 from dataclasses import dataclass
 
-from mypy.nodes import Block, CallExpr, Expression, ExpressionStmt, MemberExpr, MypyFile, Statement
+from mypy.nodes import (
+    Block,
+    CallExpr,
+    Expression,
+    ExpressionStmt,
+    IndexExpr,
+    MemberExpr,
+    MypyFile,
+    NameExpr,
+    Statement,
+)
 
 from refurb.checks.common import (
+    ReadCountVisitor,
     check_block_like,
     get_mypy_type,
     is_equivalent,
@@ -55,14 +66,36 @@ def check(node: Block | MypyFile, errors: list[Error]) -> None:
     check_block_like(check_stmts, node, errors)
 
 
+def get_root_name(expr: Expression) -> NameExpr | None:
+    while isinstance(expr, MemberExpr | IndexExpr):
+        expr = expr.base if isinstance(expr, IndexExpr) else expr.expr
+
+    return expr if isinstance(expr, NameExpr) else None
+
+
+def arg_reads_list(arg: Expression, lst: Expression) -> bool:
+    # `extend((a, b))` evaluates `b` before `a` is appended, so if `b` reads
+    # the list, merging the `.append()` calls would change behaviour.
+    if not (name := get_root_name(lst)):
+        return False
+
+    visitor = ReadCountVisitor(name)
+    visitor.accept(arg)
+
+    return visitor.read_count > 0
+
+
 def check_stmts(stmts: list[Statement], errors: list[Error]) -> None:
     last = Last()
 
     for stmt in stmts:
         match stmt:
             case ExpressionStmt(
-                expr=CallExpr(callee=MemberExpr(expr=expr, name="append"), args=[_]),
+                expr=CallExpr(callee=MemberExpr(expr=expr, name="append"), args=[arg]),
             ) if is_same_type(get_mypy_type(expr), list):
+                if arg_reads_list(arg, expr):
+                    last = Last()
+
                 if not last.did_error and is_equivalent(expr, last.expr):
                     lhs = stringify(expr)
                     old = f"{lhs}.append(...); {lhs}.append(...)"

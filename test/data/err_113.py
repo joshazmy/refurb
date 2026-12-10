@@ -47,6 +47,17 @@ if True:
     w.l.append(2)
 
 
+if True:
+    nums.append(len(nums))
+    nums.append(1)
+
+
+if True:
+    nums.append(1)
+    nums.append(len(nums))
+    nums.append(2)
+
+
 # these will not
 
 nums.append(1)
@@ -88,3 +99,24 @@ class C:
 c = C()
 c.append(1)
 c.append(2)
+
+
+nums.append(1)
+nums.append(len(nums))
+pass
+
+
+nums.append(1)
+nums.append(nums[-1])
+pass
+
+
+if True:
+    w.l.append(1)
+    w.l.append(len(w.l))
+
+
+def get_list() -> list[int]:
+    return []
+
+get_list().append(1)
