@@ -101,3 +101,19 @@ def f12():
 
     for num in (1, 2, 3):
         arr.append(arr)
+
+
+def f13():
+    arr = []
+
+    for num in (1, 2, 2, 3):
+        if num not in arr:
+            arr.append(num)
+
+
+def f14():
+    arr = []
+
+    for num in (1, 2, 3):
+        if len(arr) < 2:
+            arr.append(num)

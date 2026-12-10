@@ -91,6 +91,7 @@ def check_stmts(stmts: list[Statement], errors: list[Error]) -> None:
                     and not isinstance(if_expr, AssignmentExpr)
                 ):
                     name_visitor = ReadCountVisitor(name)
+                    name_visitor.accept(if_expr)
                     name_visitor.accept(stmt)
 
                     if name_visitor.read_count == 1:
